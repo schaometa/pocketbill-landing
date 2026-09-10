@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - PocketBill</title>
+    <meta name="description" content="Privacy Policy for PocketBill — a local-first expense, asset and subscription tracker.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2307C160'/><text y='72' x='50' text-anchor='middle' font-size='58' fill='white' font-family='sans-serif'>P</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="topbar">
+        <a href="/" class="back-link">&larr; Back to Home</a>
+    </div>
+
+    <h1>Privacy Policy</h1>
+    <p class="last-updated">Last updated: August 1, 2026</p>
+
+    <div class="info-box">
+        <p><strong>App Name:</strong> PocketBill</p>
+        <p><strong>App Package:</strong> com.pocketbill.app</p>
+        <p><strong>Developer:</strong> lorde</p>
+        <p><strong>Contact:</strong> <a href="mailto:bb833dong@gmail.com">bb833dong@gmail.com</a></p>
+    </div>
+
+    <div class="notice">
+        <p><strong>PocketBill is local-first.</strong> An account is optional. If you never sign in, all of your records stay on your own device and are never uploaded to our servers. Signing in with Google only adds an encrypted backup and cross-device sync.</p>
+    </div>
+
+    <h2>1. Information We Collect</h2>
+    <p>We collect the following types of information:</p>
+    <ul>
+        <li><strong>Account Information (only if you sign in):</strong> the email address, display name and profile picture provided by Google Sign-In, plus the unique user ID assigned by Firebase Authentication.</li>
+        <li><strong>Content You Create:</strong> expense records (amount, category, note, date), item / asset records (name, purchase price, purchase date, depreciation settings), subscription records (name, price, billing cycle, renewal date), your custom categories, and app preferences such as currency and language.</li>
+        <li><strong>Device Information:</strong> device model, operating system version and app version, used only to diagnose crashes and compatibility issues.</li>
+        <li><strong>Subscription &amp; Purchase Information (only when you use in-app subscriptions/purchases):</strong> when you subscribe or make an in-app purchase, purchase and subscription data — such as subscription status, plan, renewal date, transaction identifiers and the app-level user ID used to link purchases to your account — is processed by our subscription provider <strong>RevenueCat</strong>. Your actual payment instrument (e.g. credit card) is handled entirely by the Apple App Store or Google Play and is never sent to us or to RevenueCat.</li>
+    </ul>
+    <p>We do <strong>not</strong> collect your contacts, photos, precise location, phone number, SMS messages, or bank / payment credentials. PocketBill does not connect to your bank accounts. Payment for subscriptions and in-app purchases is handled entirely by the Apple App Store, Google Play and our subscription provider RevenueCat; we never receive your card or payment credentials.</p>
+
+    <h2>2. How We Use Your Information</h2>
+    <p>We use your information to:</p>
+    <ul>
+        <li>Provide the core features: expense tracking, asset depreciation and subscription management</li>
+        <li>Back up and sync your records across your own devices when you are signed in</li>
+        <li>Diagnose crashes and improve app stability and features</li>
+        <li>Respond to your support requests</li>
+    </ul>
+    <p>We never use your data for advertising, profiling or credit scoring, and we do not run any advertising or tracking SDKs in the app.</p>
+
+    <h2>3. Where Your Data Is Stored</h2>
+    <ul>
+        <li><strong>On your device:</strong> all records are written to the app's local storage first, so PocketBill works fully offline.</li>
+        <li><strong>In the cloud (only when signed in):</strong> a copy is synced to Google Cloud Firestore under the private path <code>users/{your user ID}</code>. Security rules ensure that only your own signed-in account can read or write that path.</li>
+    </ul>
+
+    <h2>4. Data Sharing</h2>
+    <p>We do not sell, rent or trade your personal data. Data is shared only with the following service providers, strictly to operate the app:</p>
+    <ul>
+        <li><strong>Google Sign-In:</strong> to verify your identity when you choose to sign in</li>
+        <li><strong>Firebase Authentication (Google):</strong> to manage your account session</li>
+        <li><strong>Cloud Firestore (Google):</strong> to store and sync your records</li>
+        <li><strong>RevenueCat:</strong> to manage in-app subscriptions and purchases, validate receipts and restore purchases. Subscription and purchase data is transmitted to RevenueCat (see <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener">RevenueCat Privacy Policy</a>).</li>
+    </ul>
+    <p>We may also disclose information if required to do so by law or a valid legal request.</p>
+
+    <h2>5. Data Security</h2>
+    <p>We apply industry-standard safeguards, including encrypted transmission over HTTPS/TLS, authentication through Google Sign-In, encryption at rest on Google's infrastructure, and per-user Firestore security rules that block access from any other account.</p>
+
+    <h2>6. Data Retention</h2>
+    <p>Cloud data is retained for as long as your account exists. Local data remains on your device until you delete the records or uninstall the app. When you request account deletion, your data is removed as described on our <a href="/delete-account">Account &amp; Data Deletion</a> page.</p>
+
+    <h2>7. Your Rights and Choices</h2>
+    <ul>
+        <li><strong>Use without an account:</strong> you can use every core feature without ever signing in</li>
+        <li><strong>Access and correction:</strong> all of your records are visible and editable inside the app at any time</li>
+        <li><strong>Stop syncing:</strong> sign out from <em>Settings → Account</em>; new changes then stay on your device only</li>
+        <li><strong>Deletion:</strong> request full deletion of your account and cloud data at any time — see <a href="/delete-account">Account &amp; Data Deletion</a></li>
+    </ul>
+
+    <h2>8. Children's Privacy</h2>
+    <p>PocketBill is not intended for children under 13. We do not knowingly collect personal information from children. If you believe a child has provided us with personal data, please contact us and we will delete it.</p>
+
+    <h2>9. International Transfers</h2>
+    <p>If you sign in, your data is processed on Google Cloud infrastructure and may be stored in data centers outside your country of residence. Google maintains appropriate safeguards for such transfers.</p>
+
+    <h2>10. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. The latest version will always be published on this page with a new "Last updated" date. Material changes will also be announced in the app.</p>
+
+    <h2>11. Contact Us</h2>
+    <p>If you have any questions about this Privacy Policy or your data, please contact: <a href="mailto:bb833dong@gmail.com?subject=PocketBill%20Privacy%20Inquiry">bb833dong@gmail.com</a></p>
+
+    <footer>
+        <a href="/">Home</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/delete-account">Delete Account</a>
+        <p style="margin-top:12px">&copy; 2026 PocketBill</p>
+    </footer>
+</body>
+</html>
