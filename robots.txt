@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 
+# Cloudflare 托管的内部端点（/cdn-cgi/trace、/cdn-cgi/l/email-protection、
+# /cdn-cgi/challenge-platform、/cdn-cgi/image 等）。这些不是站点内容，
+# 被抓取会在 GSC/抓取工具里报错。CF 官方建议显式屏蔽。
+Disallow: /cdn-cgi/
+
 Sitemap: https://pocketbill.readbuddyapp.com/sitemap.xml
