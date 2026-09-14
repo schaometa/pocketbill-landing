@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pocketbill.readbuddyapp.com/sitemap.xml
