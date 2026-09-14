@@ -1,34 +1,40 @@
-"""把 App 图标合成进 og-cover.png（社交分享封面 1200x630）。
+"""从 Play Store 的 feature graphic 生成 og-cover.png（社交分享封面 1200x630）。
 
-背景：og-cover.png 原本只有文字 + 手机截图，没有任何 App 图标，
-导致链接在微信/X/LinkedIn 分享时卡片上没有品牌标识。
+背景：og-cover.png 是 og:image / twitter:image 指向的图，决定链接被分享到
+微信/X/LinkedIn 时的卡片封面，但它本身不在网页上显示。
 
-做法：在 "PocketBill" 字标右侧的留白处放一枚圆角 App 图标，
-垂直与字标（cap height）居中对齐，形成「图标 + 字标」锁定组合。
+素材源（唯一真源）：D:/PocketBill/PIC/宣传图素材/成图/feature-graphic-1024x500.png
+但该素材是 1024x500（2.05:1），而 OG 卡片标准是 1200x630（1.91:1）。
+→ 按宽度放大到 1200（得 1200x586），再用「边缘行复制」上下各补 22px
+  撑到 630。不裁切，内容零损失；背景是柔和渐变，补边看不出来。
 
 用法：
-    python tools/gen_og_cover.py                    # 输出到 og-cover.png（会先备份）
-    python tools/gen_og_cover.py --preview out.png  # 只出预览，不动原图
+    python tools/gen_og_cover.py --preview out.png           # 纯素材
+    python tools/gen_og_cover.py --with-icon --preview o.png # 叠加 App 图标
+    python tools/gen_og_cover.py --with-icon                 # 直接覆盖 og-cover.png
 """
 import argparse
 import shutil
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-SRC_COVER = REPO / "og-cover.png"
+OUT = REPO / "og-cover.png"
 ICON = REPO / "app-icon-512.png"
+SRC = Path("D:/PocketBill/PIC/宣传图素材/成图/feature-graphic-1024x500.png")
 
-# 实测自 og-cover.png：字标 "PocketBill" 占 x 24..497, y 150..223
-WORDMARK_RIGHT = 497
-WORDMARK_TOP = 150
-WORDMARK_BOTTOM = 223
+TARGET = (1200, 630)
 
-ICON_SIZE = 76          # 与字标 cap height 73px 基本齐平
-ICON_GAP = 33           # 字标右缘到图标左缘的间距
-CORNER_RATIO = 0.22     # 圆角半径占图标边长比例（贴近系统图标观感）
+# 实测自 feature-graphic（1024x500）：字标 PocketBill x 97-478, y 107-164
+SRC_WORDMARK_RIGHT = 478
+SRC_WORDMARK_TOP = 107
+SRC_WORDMARK_BOTTOM = 164
+SRC_PHONE_LEFT = 590
+
+ICON_CORNER_RATIO = 0.22
 SHADOW_BLUR = 9
 SHADOW_OFFSET = (0, 4)
 SHADOW_ALPHA = 70
@@ -40,44 +46,79 @@ def rounded_mask(size: int, radius: int) -> Image.Image:
     return m
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", help="只写预览文件，不覆盖 og-cover.png")
-    args = ap.parse_args()
+def build_base() -> Image.Image:
+    """feature graphic -> 1200x630，按宽度放大 + 上下补边（边缘行复制）。"""
+    src = Image.open(SRC).convert("RGB")
+    scale = TARGET[0] / src.width
+    scaled = src.resize((TARGET[0], round(src.height * scale)), Image.LANCZOS)
 
-    cover = Image.open(SRC_COVER).convert("RGBA")
-    if cover.size != (1200, 630):
-        raise SystemExit(f"og-cover.png 尺寸异常: {cover.size}，期望 (1200, 630)")
+    pad_total = TARGET[1] - scaled.height
+    top = pad_total // 2
+    canvas = Image.new("RGB", TARGET, (255, 255, 255))
+    canvas.paste(scaled, (0, top))
 
-    icon = Image.open(ICON).convert("RGBA").resize(
-        (ICON_SIZE, ICON_SIZE), Image.LANCZOS
-    )
-    radius = round(ICON_SIZE * CORNER_RATIO)
-    mask = rounded_mask(ICON_SIZE, radius)
+    # 复用缩放图的首/末行向上下延伸：与本体无缝，渐变背景上看不出接缝
+    first = scaled.crop((0, 0, scaled.width, 1))
+    last = scaled.crop((0, scaled.height - 1, scaled.width, scaled.height))
+    for i in range(top):
+        canvas.paste(first, (0, i))
+    for i in range(top + scaled.height, TARGET[1]):
+        canvas.paste(last, (0, i))
+    print(f"素材 {src.size} -> 放大 {scale:.4f} -> {scaled.size} -> 补边 {top}px 上下 -> {canvas.size}")
+    return canvas
 
-    x = WORDMARK_RIGHT + ICON_GAP
-    # 与字标 cap height 垂直居中
-    y = round((WORDMARK_TOP + WORDMARK_BOTTOM) / 2 - ICON_SIZE / 2)
 
-    # 柔和投影（贴纸感，避免图标像浮在背景上）
+def add_icon(cover: Image.Image) -> Image.Image:
+    """在字标右侧空隙放 App 图标（圆角 + 柔和投影），与字标垂直居中。"""
+    scale = TARGET[0] / 1024
+    pad_top = round((TARGET[1] - 500 * scale) / 2)
+
+    wm_left = 97 * scale
+    wm_right = SRC_WORDMARK_RIGHT * scale
+    wm_top = SRC_WORDMARK_TOP * scale + pad_top
+    wm_bottom = SRC_WORDMARK_BOTTOM * scale + pad_top
+    phone_left = SRC_PHONE_LEFT * scale
+
+    cap = wm_bottom - wm_top
+    size = round(cap)
+    gap = phone_left - wm_right
+    x = round(wm_right + (gap - size) / 2)
+    y = round((wm_top + wm_bottom) / 2 - size / 2)
+
+    icon = Image.open(ICON).convert("RGBA").resize((size, size), Image.LANCZOS)
+    mask = rounded_mask(size, round(size * ICON_CORNER_RATIO))
+
+    cover = cover.convert("RGBA")
     shadow = Image.new("RGBA", cover.size, (0, 0, 0, 0))
     shadow.paste((0, 0, 0, SHADOW_ALPHA), (x + SHADOW_OFFSET[0], y + SHADOW_OFFSET[1]), mask)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
-    cover = Image.alpha_composite(cover, shadow)
+    cover = Image.alpha_composite(cover, shadow.filter(ImageFilter.GaussianBlur(SHADOW_BLUR)))
 
-    # 图标本体
     layer = Image.new("RGBA", cover.size, (0, 0, 0, 0))
     layer.paste(icon, (x, y), mask)
     cover = Image.alpha_composite(cover, layer)
 
-    out = Path(args.preview) if args.preview else SRC_COVER
+    print(f"图标 x={x} y={y} size={size}（字标 {round(wm_left)}-{round(wm_right)}，"
+          f"手机卡片左缘 {round(phone_left)}，空隙 {round(gap)}px）")
+    return cover.convert("RGB")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--preview", help="只写预览文件，不覆盖 og-cover.png")
+    ap.add_argument("--with-icon", action="store_true", help="叠加 App 图标")
+    args = ap.parse_args()
+
+    cover = build_base()
+    if args.with_icon:
+        cover = add_icon(cover)
+
+    out = Path(args.preview) if args.preview else OUT
     if not args.preview:
-        backup = SRC_COVER.with_suffix(".png.bak")
-        if not backup.exists():
-            shutil.copy2(SRC_COVER, backup)
-            print(f"已备份原图 -> {backup.name}")
-    cover.convert("RGB").save(out, quality=95)
-    print(f"图标位置 x={x} y={y} size={ICON_SIZE} radius={radius}")
+        # 备份放到系统临时目录，避免污染仓库（原图本来也在 git 历史里）
+        backup = Path(tempfile.gettempdir()) / "og-cover.prev.png"
+        shutil.copy2(OUT, backup)
+        print(f"已备份原图 -> {backup}")
+    cover.save(out, optimize=True)
     print(f"已写出 {out}  {cover.size}")
 
 
