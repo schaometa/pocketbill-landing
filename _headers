@@ -2,3 +2,17 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Fonts and icons are content-stable; let returning visitors skip the revalidation
+# round-trip. 30 days (not immutable) so a re-export can still propagate.
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/app-icon-*.png
+  Cache-Control: public, max-age=2592000
+
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+
+/favicon-32.png
+  Cache-Control: public, max-age=2592000
