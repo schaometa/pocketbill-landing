@@ -336,15 +336,6 @@
     .flow__step b { color: var(--brand-deep); }
     @media (max-width: 860px) { .flow { grid-template-columns: 1fr; } }
 
-    /* ---------- Reviews ---------- */
-    .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 48px; }
-    .quote { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 26px; display: flex; flex-direction: column; gap: 16px; }
-    .quote blockquote { margin: 0; font-size: 15.5px; line-height: 1.66; color: var(--ink-soft); }
-    .quote cite { font-style: normal; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-    .quote cite .av { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
-    .stars { color: var(--brand); letter-spacing: 2px; font-size: 14px; }
-    @media (max-width: 860px) { .quotes { grid-template-columns: 1fr; } }
-
     /* ---------- Pricing ---------- */
     .pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 820px; margin: 48px auto 0; }
     .plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 34px 30px; position: relative; display: flex; flex-direction: column; }
@@ -436,7 +427,6 @@
         <a href="#how" data-page-node-id="hVEpiiK5jl8Zxo2RNjeik1">How it works</a>
         <a href="#pricing" data-page-node-id="NPPtaiZZetYueJJXNz7As8">Pricing</a>
         <a href="#faq" data-page-node-id="EMlP9XujPysZxhkA32PEda">FAQ</a>
-        <a href="#stories" data-page-node-id="zKjDRhmRc5gpQkKObJ2ZNF">Reviews</a>
       </div>
       <a class="btn btn--primary nav__cta" href="https://play.google.com/store/apps/details?id=com.pocketbill.app" target="_blank" rel="noopener noreferrer" data-page-node-id="iMPFiy7taMnVfyxdsxWHFH">Get the app</a>
     </nav>
@@ -786,33 +776,6 @@
       </div>
     </section>
 
-    <!-- ================= REVIEWS ================= -->
-    <section class="section section--alt" id="stories" aria-labelledby="stories-title" data-page-node-id="ddhDcVOepEYJmsTTnPPfJJ">
-      <div class="container" data-page-node-id="Z4tpwzNn06UE5CcE3oZWTs">
-        <div class="section-head reveal" data-page-node-id="QHoKFge0COlEj4i8DDcgnF">
-          <span class="eyebrow" data-page-node-id="ITVnieLE4QNq0nuwgvJHnJ">User stories</span>
-          <h2 id="stories-title" class="h2" data-page-node-id="1C6oP9aeIC8JTlOlsFgQG8">Loved by people who got their money back.</h2>
-        </div>
-        <div class="quotes" data-page-node-id="9XqcbImXUSO0YH9vuANDby">
-          <article class="quote reveal" data-page-node-id="os02rhe4UoTmblsCeAa2BZ">
-            <div class="stars" aria-label="Rated 5 out of 5" data-page-node-id="4FsMtM5isiHW1JirmDzHY2">★★★★★</div>
-            <blockquote data-page-node-id="VRLA6mM8BBErKHeq2U11p1">"I cancelled five subscriptions I'd forgotten about. The renewal radar alone saves me more than the app costs."</blockquote>
-            <cite data-page-node-id="baVYsnS2aKEEX7Qpg1PA8h"><span class="av" aria-hidden="true" data-page-node-id="U2P2XalTbdnxq4e6z7tFMN">M</span> Mara · Digital nomad</cite>
-          </article>
-          <article class="quote reveal" data-page-node-id="sccsQJMuIBm48Wy8kS7cpy">
-            <div class="stars" aria-label="Rated 5 out of 5" data-page-node-id="BNZFEhR3CGjbCBxRlZPmoz">★★★★★</div>
-            <blockquote data-page-node-id="Oi2u870rtAjU7ZbcDgJADC">"Knowing my camera gear's real value stopped me underpricing every sale. The depreciation math is honest."</blockquote>
-            <cite data-page-node-id="snEMv8iyIwXmQfhMHjJdHo"><span class="av" aria-hidden="true" data-page-node-id="UyNBw2l0E3nhq90OdwhaAx">D</span> Dayna, Photographer</cite>
-          </article>
-          <article class="quote reveal" data-page-node-id="1OoiHxaaDGXN34SGel1FqX">
-            <div class="stars" aria-label="Rated 5 out of 5" data-page-node-id="zuVjbwoI1NOWdTP4JQFMOY">★★★★★</div>
-            <blockquote data-page-node-id="il7CjhqXGHkNxJaiUBCcRt">"Found a 20% leak on my card I never noticed. Also: no ads, no creepy sync — that's enough."</blockquote>
-            <cite data-page-node-id="tRCkvNyjPnVQPtM9ts7uxA"><span class="av" aria-hidden="true" data-page-node-id="nLNtC0ytkzcmHlNWcSUAYW">R</span> Rafael, Freelance developer</cite>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- ================= PRICING ================= -->
     <section class="section" id="pricing" aria-labelledby="pricing-title" data-page-node-id="XnlUElQRcnmIaZXf5yYJ2J">
       <div class="container" data-page-node-id="NRMalZHN8QObr3XV60PR5d">
@@ -928,7 +891,6 @@
         <a href="#features" data-page-node-id="cv6LreyNFwvDDEWDJzx9Pk">Features</a>
         <a href="#pricing" data-page-node-id="HaOS2e6Xa7CIYr3bfXJX5i">Pricing</a>
         <a href="#faq" data-page-node-id="Wr7sQXqCG3INH2lOzJvY1F">FAQ</a>
-        <a href="#stories" data-page-node-id="xfndswSJwiSSwVF8fcdmYL">Reviews</a>
         <a href="#how" data-page-node-id="4ZQHY2bWFAHF0D78Hxmc7n">How it works</a>
       </div>
       <div data-page-node-id="RlB3MIY0I9TRp6fSp7X659">
