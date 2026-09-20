@@ -148,10 +148,11 @@
       width: 34px; height: 34px; border-radius: 10px; display: block; flex: none;
       object-fit: cover; box-shadow: 0 4px 10px rgba(7,193,96,.32);
     }
-    .nav__links { display: flex; gap: 26px; margin-left: 4px; }
+    .nav__links { display: flex; gap: 26px; margin-left: auto; }
     .nav__links a { color: var(--ink-soft); font-size: 15px; font-weight: 500; }
     .nav__links a:hover { color: var(--brand-dark); }
-    .nav__cta { margin-left: auto; }
+    .nav__cta { margin-left: 0; }
+    .nav-badge { margin-left: 10px; display: inline-flex; align-items: center; } /* 与品牌名间距 10px margin + 28px nav gap = 38px */
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -293,6 +294,7 @@
       .section { padding: 64px 0; }
       .nav__links { display: none; }
       .nav__cta { margin-left: auto; }
+      .nav-badge { display: none; }
     }
 
     /* ---------- Feature grid ---------- */
@@ -422,6 +424,9 @@
       <a class="brand" href="#top" aria-label="PocketBill home" data-page-node-id="LLgk8Cv25BzHVpgzMrZ4eV">
         <img class="brand__logo" src="/app-icon-96.png" width="34" height="34" alt="" aria-hidden="true" decoding="async" data-page-node-id="ndg7qrjejDMjPDxXNhLZd0">
         <span data-page-node-id="HNgAQXtlBDkAFqliQ3Q5It">PocketBill</span>
+      </a>
+      <a class="nav-badge" href="https://ailorde.com/?ref=pocketbill" target="_blank" rel="noopener">
+        <img src="https://ailorde.com/assets/badge/badge-light.svg" alt="Featured on ailorde.com" width="124" height="40" />
       </a>
       <div class="nav__links" data-page-node-id="YARcAHEzWr04hdxhIkry1Z">
         <a href="#features" data-page-node-id="uEZ7AdamTpXxA4SBsyySpK">Features</a>
