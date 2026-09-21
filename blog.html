@@ -52,6 +52,13 @@
         font-weight: 600;
       }
       .blog-cta:hover { background: var(--brand-dark); color: #fff !important; }
+      .empty-note { color: var(--text-secondary); max-width: 62ch; margin: 4px 0 20px; }
+      .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin: 8px 0 30px; }
+      .post-card { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; color: inherit; transition: border-color .15s, box-shadow .15s; }
+      .post-card:hover { border-color: var(--brand); box-shadow: 0 6px 18px rgba(7,193,96,.12); }
+      .post-card .date { font-size: .82rem; color: var(--text-secondary); }
+      .post-card h3 { color: var(--brand); margin: 6px 0 8px; font-size: 1.15rem; line-height: 1.4; }
+      .post-card p { color: var(--text-secondary); font-size: .95rem; margin: 0; }
     </style>
     <script type="application/ld+json">
     {
@@ -78,29 +85,21 @@
 
     <p class="blog-lead">Welcome to the PocketBill blog — short, practical guides on managing subscriptions, keeping recurring costs under control, and logging expenses privately without connecting your bank account.</p>
 
-    <div class="notice">
-        <p><strong>First articles are on the way.</strong> We are writing the opening series right now. Check back soon — or grab the app and start tracking in the meantime.</p>
-    </div>
-
-    <h2>What We'll Be Writing About</h2>
-    <ul class="topic-list">
-        <li>
-            <strong>Subscription Audits</strong>
-            <span>How to find forgotten subscriptions, spot duplicate charges and cancel what you don't use.</span>
-        </li>
-        <li>
-            <strong>Renewal Dates, Handled</strong>
-            <span>Simple workflows so a free trial never quietly turns into a paid plan again.</span>
-        </li>
-        <li>
-            <strong>Local-First Personal Finance</strong>
-            <span>Why keeping your financial records on your own device beats cloud-only trackers for privacy.</span>
-        </li>
-        <li>
-            <strong>Expense Logging That Sticks</strong>
-            <span>Low-friction habits for capturing every expense in seconds — without bank auto-sync.</span>
-        </li>
+    <!--POSTS_START-->
+    <p class="empty-note">Fresh guides for tracking subscriptions, bills and spending — published regularly.</p>
+    <ul class="post-grid">
+        <li class="post-card"><a class="post-card" href="/blog/posts/stop-free-trials-quietly-billing">
+  <span class="date">2026-09-21</span>
+  <h3>Stop Free Trials From Quietly Billing You</h3>
+  <p>How PocketBill renewal reminders and due-date alerts keep free trials from becoming surprise charges.</p>
+</a></li>
+        <li class="post-card"><a class="post-card" href="/blog/posts/subscription-audit-10-minutes">
+  <span class="date">2026-09-21</span>
+  <h3>The 10-Minute Subscription Audit That Pays for Itself</h3>
+  <p>A practical 10-minute subscription audit using PocketBill: find forgotten subscriptions, see duplicates, and cancel what you no longer use.</p>
+</a></li>
     </ul>
+    <!--POSTS_END-->
 
     <a class="blog-cta" href="https://play.google.com/store/apps/details?id=com.pocketbill.app" target="_blank" rel="noopener noreferrer">Get PocketBill on Google Play</a>
 
