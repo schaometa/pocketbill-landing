@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Login Button PocketBill Could Never Show Me — PocketBill Blog</title>
+<meta name="description" content="PocketBill is offline-first and account-free, so Google sign-in was never for me — it was for the person changing phones. Expo Go could never have shown that button at all, and here is what that forced.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-login-button-expo-go-could-never-show">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Login Button PocketBill Could Never Show Me">
+<meta property="og:description" content="PocketBill is offline-first and account-free, so Google sign-in was never for me — it was for the person changing phones. Expo Go could never have shown that button at all, and here is what that forced.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-login-button-expo-go-could-never-show">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Login Button PocketBill Could Never Show Me","datePublished":"2026-09-26","dateModified":"2026-09-26",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"PocketBill is offline-first and account-free, so Google sign-in was never for me — it was for the person changing phones. Expo Go could never have shown that button at all, and here is what that forced.","keywords":"Indie Dev, React Native, Expo","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-login-button-expo-go-could-never-show"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="../">&larr; Back to Home</a>
+  <a class="back-link" href="../blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Login Button PocketBill Could Never Show Me</h1>
+<p class="byline">Published 2026-09-26 · PocketBill team</p>
+<p class="lede">One optional button, one week of setup, and a limit I should have known about: the native Google account picker is a custom native module, and Expo Go&#x27;s shell simply does not contain it. What the forced move to a development build changed, and how I kept login from leaking into every screen.</p>
+<section><h2>The button that only exists in a real build</h2><p><em>PocketBill</em> is deliberately account-free: subscriptions, bills and spending, all kept on the phone, no signup, happy on a plane. For two months I treated that as a feature rather than a limitation. Then a beta tester asked what happens when he changes phones, and the honest answer was that his ledger lived on exactly one device.</p><p>So the plan became one button, entirely optional. I wrote it in an evening, then spent a week learning that the button cannot exist on the device where I was testing.</p></section>
+<section><h2>Expo Go is a shell, and the picker isn&#x27;t in it</h2><p>Most of that week was not configuration, it was a limit I should have known. The native Google account picker — the real system sheet, the one that recognises your face — ships as a custom native module. Expo Go is Expo&#x27;s universal shell: it carries only the libraries Expo itself bundles. That module will never be inside it, which means the picker can never open there. Not misconfigured, not broken. Absent.</p><p>That leaves exactly one road: a development build, an APK I sign myself, carrying the native code my app actually needs. You cannot negotiate with a missing system dialog, and for once that was clarifying.</p></section>
+<section><h2>Keeping the login out of every other screen</h2><p>What I did not want was auth leaking into the whole app. The layer sits behind three files split by platform: one calling the system sign-in on the device and trading the returned identity token for a session, one used only when debugging in a browser, and a shared file for the parts that are identical everywhere. The public surface stayed at three calls, so the login screen and the state store never had to notice anything changed.</p><p>One decision paid for itself straight away. Because the app talks to Firebase through its JavaScript SDK rather than a native one, there is no downloaded config file anywhere — the project details are plain strings in an env file, including one client ID that gets handed to the sign-in library as the web client. The Android side identifies itself differently: package name plus signing fingerprint. Remember that sentence, because it cost me three days.</p></section>
+<section><h2>Optional has to mean optional</h2><p>The part I keep returning to is that none of this was strictly necessary. PocketBill still opens, records and closes with no account at all, and that order matters. Sign-in is something you reach for when you are changing phones, not a door you walk through on the way in.</p><p>The button shipped. The first thing it did was fail without saying so, which is where the next part starts.</p></section>
+
+<div class="tags"><span class="pill">Indie Dev</span><span class="pill">React Native</span><span class="pill">Expo</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
