@@ -1,0 +1,20 @@
+﻿目标站：PocketBill LP https://pocketbill.readbuddyapp.com/
+仓库：本目录 D:\PocketBill\pocketbill-landing
+
+问题：若干 /blog/posts/* 顶栏相对路径写错，导致 /blog/blog 404。
+
+按方案 A 立刻改文件（不要只分析）：
+1) 全局搜索 href="../blog" → 换成 href="/blog"（back-link，All posts）
+2) 同 topbar：href="../" 且文案 Back to Home → href="/"
+3) 至少覆盖这 5 个帖：
+   - the-account-picker-that-picked-nothing
+   - the-login-button-expo-go-could-never-show
+   - write-so-an-ai-will-quote-you
+   - one-topic-ten-posts
+   - four-months-zero-readers
+4) 若 tools/ 或其它处有生成 topbar 的模板，同步改，防止新帖复发
+5) 对照正确样板：href="/" + href="/blog"（见 the-last-mile / nothing-plugged-in）
+6) 不要新建 /blog/blog；不要加 Cloudflare Redirect；不要改无关页面
+7) 改完写 PATCH_DIFF.md 列出改动文件；本任务不要 git commit / push（由我随后部署）
+
+参考：_seo_blog_link_patch.md
