@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why the Play Build Had a Different Identity — PocketBill Blog</title>
+<meta name="description" content="The dev build signed in fine, the Play build returned developer_error. Play&#x27;s hybrid signing produces three certificates, and the fingerprint I had registered was never on anyone&#x27;s phone.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/why-the-play-build-had-a-different-identity">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="Why the Play Build Had a Different Identity">
+<meta property="og:description" content="The dev build signed in fine, the Play build returned developer_error. Play&#x27;s hybrid signing produces three certificates, and the fingerprint I had registered was never on anyone&#x27;s phone.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/why-the-play-build-had-a-different-identity">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"Why the Play Build Had a Different Identity","datePublished":"2026-09-29","dateModified":"2026-09-29",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"The dev build signed in fine, the Play build returned developer_error. Play&#x27;s hybrid signing produces three certificates, and the fingerprint I had registered was never on anyone&#x27;s phone.","keywords":"Android, Google Sign-In, Indie Dev","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/why-the-play-build-had-a-different-identity"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>Why the Play Build Had a Different Identity</h1>
+<p class="byline">Published 2026-09-29 · PocketBill team</p>
+<p class="lede">One commit, two builds, one working login. Play re-signs what you upload, so the fingerprint Google actually matches against is not the one most pages show you. Finding the real one took three certificate files and a comparison.</p>
+<section><h2>It worked on my phone</h2><p>The dev build signed in an hour earlier. Then I installed the same commit from the Play test track, tapped <em>Sign in with Google</em>, and got one line back: `developer_error`. Same code, same phone, same Google account — one build that worked and one that refused to.</p><p><em>PocketBill</em> is a local-first tracker for subscriptions, bills and spending. No account required, and it works with the network off, which is most of the point. The sign-in exists for exactly one reason: to carry your numbers to a second phone. So a broken login never touches the product&#x27;s main promise — which is precisely why I kept telling myself it was a side feature.</p></section>
+<section><h2>One key, or three certificates?</h2><p>My mistake was assuming a signing key is one thing with a few hashes hanging off it. Play&#x27;s quantum-ready hybrid signing produces a hybrid certificate built from three: a classical ECDSA part, a post-quantum part, and a combined one. The fingerprint I had registered months earlier was the classical sub-certificate. Real, valid, and never installed on anybody&#x27;s phone.</p><p>What lands on a user&#x27;s device is signed by Google, not by me. I sign the bundle I upload with an upload key; Play strips that signature and re-signs the APK with its own app-signing key. Two keys, two fingerprints, and Google&#x27;s matching only recognises the second. Downloading the three `.der` files and comparing their hashes is what finally pointed at the one I had never registered.</p></section>
+<section><h2>The JSON at the bottom of the page</h2><p>Every Play Console signing page carries a Digital Asset Links JSON at the bottom. The value under `sha256_cert_fingerprints` is always the certificate currently signing what users install — for me, `16:64:A4:6A...`. That single string was the whole answer, printed in plain sight.</p><p>What misled me was the block right above it, labelled <em>*upload key certificate</em>*. It is the most prominent fingerprint on the page, and it is a decoy: it only signs what you hand to Google. If you ever have to debug a Play signing problem, read the JSON and ignore the label.</p></section>
+<section><h2>Two minutes, no rebuild</h2><p>The fix never touched the app. An Android OAuth client matches on package name plus SHA-1, and holds only one SHA-1 — so I added a second client with the same package name and the deployment certificate&#x27;s SHA-1, then added the same pair to Firebase. Server-side, live in a minute or two, no new build, no re-upload, no reinstall. I reopened the copy already sitting on my phone and it signed in.</p><p>Which is the part worth keeping: <em>the dev build works</em> proves nothing about the Play build, because those are two independent signature paths. And next time someone tells you the fix is a rebuild, it is worth asking which certificate they believe is signing the file.</p></section>
+
+<div class="tags"><span class="pill">Android</span><span class="pill">Google Sign-In</span><span class="pill">Indie Dev</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
