@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Traps That Ate a Week of Setup — PocketBill Blog</title>
+<meta name="description" content="None of it was a real bug. A dozen tiny traps turned one afternoon of optional Google sign-in into a week: a Web OAuth client that rejects custom schemes, two projects with the same name, a Git path rewrite, a fingerprint that needed an API, and a signing decision worth getting right.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-traps-that-ate-a-week-of-setup">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Traps That Ate a Week of Setup">
+<meta property="og:description" content="None of it was a real bug. A dozen tiny traps turned one afternoon of optional Google sign-in into a week: a Web OAuth client that rejects custom schemes, two projects with the same name, a Git path rewrite, a fingerprint that needed an API, and a signing decision worth getting right.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-traps-that-ate-a-week-of-setup">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Traps That Ate a Week of Setup","datePublished":"2026-09-30","dateModified":"2026-09-30",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"None of it was a real bug. A dozen tiny traps turned one afternoon of optional Google sign-in into a week: a Web OAuth client that rejects custom schemes, two projects with the same name, a Git path rewrite, a fingerprint that needed an API, and a signing decision worth getting right.","keywords":"Expo, Google Sign-In, Indie Dev","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-traps-that-ate-a-week-of-setup"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Traps That Ate a Week of Setup</h1>
+<p class="byline">Published 2026-09-30 · PocketBill team</p>
+<p class="lede">The feature took a week and not one hour of it went into the feature. A Web-type OAuth client cannot host the app&#x27;s own callback, two same-named projects made a credentials page look empty, Git for Windows mangled a file:// path, eas credentials wanted a terminal so the fingerprint came from GraphQL, a dependency&#x27;s stylesheet crashed the build, and on Play you should keep your own signing key.</p>
+<section><h2>A week for a door nobody had to open</h2><p>PocketBill is a bill and subscription tracker that needs no account — you open it, your numbers are there, and it keeps working on a plane. Google sign-in was meant to be optional, a convenience for people who want the same records on a second device. I blocked out one afternoon for it.</p><p>It took a week. Not one outage, not one crash in production — just a dozen tiny traps, each worth a few hours of confusion, and most of them documented only after the time was already gone. Here is the pile.</p></section>
+<section><h2>Four small lies from the tooling</h2><p>A Google &quot;Web&quot; OAuth client only accepts `https://` or `http://localhost` as a redirect URI. Our own callback — `pocketbill://` — can only ever live on the native Android and iOS clients. Nothing was misconfigured. That field was simply the wrong home for it, and no error message says so.</p><p>Then the credentials page looked empty. It was not empty; there were two Cloud projects both named PocketBill, and I was reading the wrong one. Two identical names, one blank screen, an hour gone. Later, EAS ran a `git clone` against `file:///D:/PocketBill` and Git for Windows rewrote that path into something EAS could not resolve — repaired with a global URL rewrite. And `eas credentials` wants an interactive terminal, so the keystore fingerprint I needed came back through EAS&#x27;s GraphQL API instead: project, credentials list, keystore, sha1, one request.</p></section>
+<section><h2>The crash that belonged to somebody else</h2><p>One build died inside a dependency&#x27;s own stylesheet. A decoration layer parsed `aspect-ratio: 1` as though it were always a two-part list, then indexed into nothing and threw — not our code, not our screen. We guarded the parse and pinned the fix with patch-package plus a postinstall hook, so a clean `npm install` replays the correction instead of rediscovering the same crash three months from now.</p></section>
+<section><h2>The one decision worth being loud about</h2><p>Signing is the choice to take seriously. On Play, do not let Google generate your signing key — keep your own. Hand that over and every SHA-1 fingerprint you registered across the consoles goes stale in a single moment, and you get to rebuild the whole paper trail from scratch.</p><p>PocketBill&#x27;s promise is that it stays out of the way: no account, works offline, opens the instant you tap it. An optional door should never break that. None of the week went into the feature itself. All of it went into making sure the feature stayed optional.</p></section>
+
+<div class="tags"><span class="pill">Expo</span><span class="pill">Google Sign-In</span><span class="pill">Indie Dev</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
