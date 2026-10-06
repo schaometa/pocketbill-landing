@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PocketBill Has No Login Screen. I Spent the Weekend Debugging One. — PocketBill Blog</title>
+<meta name="description" content="The credential was right, the proxy was right, and the one request that needed both ignored them. A postmortem on two silent failures that print the same error message.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/pocketbill-has-no-login-screen">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="PocketBill Has No Login Screen. I Spent the Weekend Debugging One.">
+<meta property="og:description" content="The credential was right, the proxy was right, and the one request that needed both ignored them. A postmortem on two silent failures that print the same error message.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/pocketbill-has-no-login-screen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"PocketBill Has No Login Screen. I Spent the Weekend Debugging One.","datePublished":"2026-10-06","dateModified":"2026-10-06",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"The credential was right, the proxy was right, and the one request that needed both ignored them. A postmortem on two silent failures that print the same error message.","keywords":"indie-dev, deployment, authentication, firebase, offline-first, pocketbill","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/pocketbill-has-no-login-screen"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>PocketBill Has No Login Screen. I Spent the Weekend Debugging One.</h1>
+<p class="byline">Published 2026-10-06 · PocketBill team</p>
+<p class="lede">PocketBill&#x27;s promise is that it never asks who you are — no account, no sign-in, offline by default. So it was ironic that my weekend went to debugging an authentication failure on a deploy script: a credential that was correct but unused, and a proxy that the one request that needed it deliberately bypassed.</p>
+<section><h2>The app that never asks who you are</h2><p>PocketBill&#x27;s whole promise is that it never asks you anything. No account, no sign-in, no server to reach before the screen will load — you open it on a plane and your subscriptions, bills and spending are simply there, because they have only ever lived on the phone. Nothing to authenticate against. That was the point.</p><p>Which makes the most ironic thing I did this month the two days I spent fixing a login — not PocketBill&#x27;s, but a deploy script&#x27;s. The contrast turned out to be the whole lesson.</p></section>
+<section><h2>Three environment variables and a lie</h2><p>The error was <em>Failed to authenticate, have you run firebase login?</em> I had not run it, deliberately. I had pointed GOOGLE_APPLICATION_CREDENTIALS at a service account key and exported HTTPS_PROXY, because this machine cannot reach Google without one. And the key was fine — the tool had read the file, parsed the account, and resolved its name correctly.</p><p>What it could not do was reach the token endpoint. Buried in the tool&#x27;s internals was a small function that builds its own HTTP agent for those calls, and that agent ignores proxy environment variables completely. So the credential was right, the proxy was right, and the single request that needed both was the one not using them. <em>Authentication failed</em> almost never means the password was wrong. It means some request never finished.</p></section>
+<section><h2>The credential I set wasn&#x27;t the one it read</h2><p>Underneath that sat a second, quieter problem. The tool can read two sources of identity: the service account I had handed it, and a login session cached in a config file from months earlier. It preferred the older one. My configuration was correct and simply never used.</p><p>Clearing the stale session and unsetting the token variable took a minute. Finding it took the weekend, because both failures print the same sentence — and that sentence points at neither of them. When a tool reads two config sources, the file you edited is not necessarily the file it opens.</p></section>
+<section><h2>Why the login screen stays deleted</h2><p>I could have stopped at <em>deploy works now</em> and moved on. But this is precisely the class of problem PocketBill exists to delete. It will show me the 9.99 dollar charge I had forgotten about; it will not show me a sign-in prompt, because there is nothing to sign into.</p><p>Local-first is not a polite way of saying <em>we haven&#x27;t built a backend yet</em>. It is a promise that no request is required for the thing to work — and every weekend I lose to a network hop is a weekend I get back by never shipping one to my users.</p></section>
+
+<div class="tags"><span class="pill">indie-dev</span><span class="pill">deployment</span><span class="pill">authentication</span><span class="pill">firebase</span><span class="pill">offline-first</span><span class="pill">pocketbill</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
