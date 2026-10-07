@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The File I Edited Wasn&#x27;t the File That Shipped — PocketBill Blog</title>
+<meta name="description" content="The build wrote to one folder, the host only uploaded another, and a copy command in the middle was nobody&#x27;s job. No error was thrown, because every step succeeded.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-file-i-edited-wasnt-the-file-that-shipped">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The File I Edited Wasn&#x27;t the File That Shipped">
+<meta property="og:description" content="The build wrote to one folder, the host only uploaded another, and a copy command in the middle was nobody&#x27;s job. No error was thrown, because every step succeeded.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-file-i-edited-wasnt-the-file-that-shipped">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The File I Edited Wasn&#x27;t the File That Shipped","datePublished":"2026-10-07","dateModified":"2026-10-07",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"The build wrote to one folder, the host only uploaded another, and a copy command in the middle was nobody&#x27;s job. No error was thrown, because every step succeeded.","keywords":"indie-dev, deployment, build-systems, documentation, local-first, pocketbill","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-file-i-edited-wasnt-the-file-that-shipped"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The File I Edited Wasn&#x27;t the File That Shipped</h1>
+<p class="byline">Published 2026-10-07 · PocketBill team</p>
+<p class="lede">PocketBill exists to check that what you remember about your money matches what actually happened. Last week I lost an evening to the same shape of problem: two copies of one page on my disk, a deploy that uploaded the stale one, and a runbook whose authentication method had quietly died months ago.</p>
+<section><h2>Two copies of one number</h2><p>PocketBill exists to answer one boring question: does what I remember about my money match what actually happened? It will not take my word for whether that subscription is still running. It goes and looks. Last week I spent an evening on exactly that problem, one directory tree away from my users.</p><p>The deploy was fine. That was the trouble.</p></section>
+<section><h2>The build wrote somewhere I wasn&#x27;t looking</h2><p>The site has two stages. A build script turns drafts into finished HTML and writes them into a folder called <em>blog</em>. The host, meanwhile, only ever uploads a different folder called <em>public</em>. Between them sits a copy command — run it by hand after a rebuild, and the new pages land where the deploy can see them. Nothing in the deploy checks whether you did.</p><p>So the sequence I ran was: edit the draft, rebuild, deploy. Real output, real exit code, a line that said the deploy had completed. The live page was still yesterday&#x27;s.</p></section>
+<section><h2>Nothing errored, which was the problem</h2><p>There was no error to read, because the build did its job and the deploy did its job. The mistake lived in the gap between two tools that were both correct — and that gap was me, holding a line of shell I had to remember.</p><p>It is not a broken pipeline. It is an unenforced one. Two copies of the same page sit on my disk, and whether the right one goes out depends on a person recalling a step from a runbook. The fix is unglamorous and I have not written it yet: make the deploy compare the two copies and refuse to ship when they disagree. Machines are very good at noticing that two things should match. They only have to be asked.</p></section>
+<section><h2>The manual that outlived its method</h2><p>There is a slower trap in the same folder. An older version of the runbook still describes the authentication flow I should use: a long-lived token, generated by a command, pasted into an environment variable. That token expired. On this network the command that issues one no longer even finishes, because the step it depends on needs a connection that does not work from here.</p><p>The file is dated, but only at the version level — the method inside reads as current. Following it costs an hour before you conclude the tool is broken. Documentation never fails loudly. It just stays plausible after it stops being true.</p><p>So now I date the methods, not the file, and delete the ones I have replaced. The old flow is not history worth keeping. It is a future afternoon.</p></section>
+<section><h2>What a single copy buys</h2><p>PocketBill&#x27;s answer to this whole class of problem is to never have two copies. Your subscriptions, bills and spending live on the device and nowhere else. No build step, no upload, no copy step to remember — and therefore no gap for a mistake to sit in. The number you see is the number that exists.</p><p>That trade costs me things. But it does mean I have never shipped a page that looked untouched, and never had to explain to myself why the thing I just edited was not the thing on the screen.</p></section>
+
+<div class="tags"><span class="pill">indie-dev</span><span class="pill">deployment</span><span class="pill">build-systems</span><span class="pill">documentation</span><span class="pill">local-first</span><span class="pill">pocketbill</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
