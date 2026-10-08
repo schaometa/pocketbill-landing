@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ten Gigabytes Before One Line of Code — PocketBill Blog</title>
+<meta name="description" content="The build guide lists its requirements like a landlord lists a deposit. Every line is somewhere an evening can go — and every fix in the troubleshooting chapter is somebody&#x27;s scar.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/ten-gigabytes-before-one-line">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="Ten Gigabytes Before One Line of Code">
+<meta property="og:description" content="The build guide lists its requirements like a landlord lists a deposit. Every line is somewhere an evening can go — and every fix in the troubleshooting chapter is somebody&#x27;s scar.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/ten-gigabytes-before-one-line">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"Ten Gigabytes Before One Line of Code","datePublished":"2026-10-08","dateModified":"2026-10-08",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"The build guide lists its requirements like a landlord lists a deposit. Every line is somewhere an evening can go — and every fix in the troubleshooting chapter is somebody&#x27;s scar.","keywords":"indie-dev, build-systems, developer-experience, local-first, product-thinking, pocketbill","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/ten-gigabytes-before-one-line"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>Ten Gigabytes Before One Line of Code</h1>
+<p class="byline">Published 2026-10-08 · PocketBill team</p>
+<p class="lede">PocketBill is built so that it asks you for nothing: no account, no setup, your subscriptions and bills just sit on the device. The tooling that produces it asks for everything first. Reading a build guide end to end, I realised the checklist is not a setup step — it is an invoice for work I chose to do on my side of the line.</p>
+<section><h2>The evening I meant to spend on one line</h2><p>PocketBill has one job: tell me what my money is actually doing, without asking me for anything first. No account, no sign-in, no setup screen. Your subscriptions and bills live on the device and are simply there when you open it, even with the network off. That is the most deliberate decision in the entire app.</p><p>So last night, when I sat down to change one small thing about how a recurring subscription displays, I budgeted twenty minutes. I spent the evening installing a Java runtime instead. The line of code was never the hard part. Getting the machine to the point where it would accept the line of code was.</p></section>
+<section><h2>The checklist is a list of evenings</h2><p>The build guide for the Android side of my setup lists its requirements the way a landlord lists a deposit. A 64-bit Windows machine. Eight gigabytes of memory, sixteen recommended. Ten gigabytes of free disk. A cross-platform toolkit pinned to one exact version. Java 17 or newer. An SDK, its build tools, an emulator for testing, and two directories added to PATH so that the tools can find each other.</p><p>It reads like a checklist you complete once and then forget. It is not that. Each line is somewhere an evening can go, and you do not find out which line until you are standing on it. The disk space is fine right up until it isn&#x27;t. The Java version is irrelevant until the one you already have makes a build tool refuse to start, with an error that mentions nothing useful.</p></section>
+<section><h2>Every fix in the guide is a scar</h2><p>The best chapter is the one listing problems and solutions, because every pair is a scar somebody earned. Dependency downloads time out, and the fix is pointing two environment variables at a regional mirror. The compiler runs out of memory, so you raise the build heap to four gigabytes and compile one architecture at a time. The release build cannot find the signing key — because the signing key was never created. Here is the exact command, and here is the reminder to keep it out of version control so it never leaks.</p><p>Firebase does nothing until a configuration file sits in precisely the right folder and a certificate fingerprint is registered in a console. None of these are bugs in anybody&#x27;s code. They are the terrain. Someone lost each of those afternoons before writing them down, which is the only reason the list exists at all.</p></section>
+<section><h2>Why the app asks you for nothing</h2><p>This is the part I keep returning to when I go back to PocketBill. The entire promise of the product is that you pay none of it. No account to create, no configuration screen, no service that must be reachable before your own numbers appear. Somebody has to absorb that cost, and the honest answer is: me, at eleven at night, in a terminal.</p><p>So the checklist stays, filed under things I have already paid for. Not as a setup step to complete, but as an invoice for friction I chose to carry on my side of the line, so that opening the app stays a one-second decision. That is the whole trade. It simply looks better from the user&#x27;s side of it.</p></section>
+
+<div class="tags"><span class="pill">indie-dev</span><span class="pill">build-systems</span><span class="pill">developer-experience</span><span class="pill">local-first</span><span class="pill">product-thinking</span><span class="pill">pocketbill</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
