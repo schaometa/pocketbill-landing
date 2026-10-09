@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Process I Thought I&#x27;d Killed — PocketBill Blog</title>
+<meta name="description" content="A quote panel that stopped refreshing after a restart, a broker that allows exactly one connection per identity, and a cache that kept remembering dead tokens. The bug was never in the new process — it was in the old one, still running.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-process-i-thought-id-killed">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Process I Thought I&#x27;d Killed">
+<meta property="og:description" content="A quote panel that stopped refreshing after a restart, a broker that allows exactly one connection per identity, and a cache that kept remembering dead tokens. The bug was never in the new process — it was in the old one, still running.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-process-i-thought-id-killed">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Process I Thought I&#x27;d Killed","datePublished":"2026-10-09","dateModified":"2026-10-09",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"A quote panel that stopped refreshing after a restart, a broker that allows exactly one connection per identity, and a cache that kept remembering dead tokens. The bug was never in the new process — it was in the old one, still running.","keywords":"indie-dev, debugging, windows, local-first, pocketbill","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-process-i-thought-id-killed"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Process I Thought I&#x27;d Killed</h1>
+<p class="byline">Published 2026-10-09 · PocketBill team</p>
+<p class="lede">Restarting an app is a lie when the old process is still alive. A WebSocket broker allows one connection per client id, a cache keeps handing back expired tokens, and the symptom always looks like &#x27;the network is broken&#x27;. PocketBill skips this entire class of bug by having nothing to fight over.</p>
+<section><h2>The prices that stopped refreshing</h2><p>Last week I opened PocketBill to log a subscription and the price quote panel I keep on the second monitor had gone quiet. I restarted everything the way I always do, and the numbers froze at the same value. My first thought was that the network was down, because that is what it always looks like.</p><p>It wasn&#x27;t the network. The process I had &quot;restarted&quot; was never actually gone. On Windows, asking a process to stop politely only stops the one you pointed at — it does not walk down into the children that server had spawned. So the old backend was still sitting there, still holding the port, and the new one came up underneath it looking confused and half-fed.</p></section>
+<section><h2>One identity, one connection</h2><p>The second half of the problem was stranger. My quote connection points at a broker SDK that allows exactly one live WebSocket per client id. The dead process was still holding that one connection, so the new process got refused, or got a partial feed that looked alive and kept showing yesterday&#x27;s price.</p><p>There is a tidy generalisation in here: anything keyed to an identity — a port, a socket, a login — can only have one owner at a time, and the failed second owner will almost always report it as a connection problem rather than as an ownership problem.</p></section>
+<section><h2>The cache that remembered dead tokens</h2><p>The same evening I found a smaller cousin of the same bug. The SDK keeps an access token in a cache file, and it refreshes it when it has expired. But once a dead token gets written into that cache, every future start reads it, fails, and looks like a brand-new bug on a brand-new day.</p><p>So I added a rule that has nothing to do with networking: expired state must never be written back to disk. Not the token, not the session, not the cached response. The rule isn&#x27;t clever, it just means tomorrow&#x27;s me isn&#x27;t debugging yesterday&#x27;s corpse.</p></section>
+<section><h2>Why PocketBill stays boring</h2><p>This is exactly the class of bug PocketBill was built to not have. There is no server, no account, no client id, no socket — nothing for a second copy of the app to fight with. The subscription I log lives on the device I logged it on, and nothing else can hold a stale claim on it.</p><p>The trade is real and I don&#x27;t pretend otherwise: I can&#x27;t open it on my laptop and see what I recorded on my phone. What I get back is that &quot;I restarted it and it silently broke&quot; simply cannot happen, which for something as boring as a bill tracker is the trade I want.</p></section>
+<section><h2>Kill the tree, not the leaf</h2><p>The fix that finally worked was stopping the whole tree instead of the one process in front of me, and then giving exactly one script the job of starting and stopping it. If something looks broken right after a restart, check first whether the old version ever died.</p><p>Two questions now sit at the top of every one of these evenings. Is the thing you thought was gone actually gone? And is anything expired silently being written back as if it were fresh? Both of them are cheaper to ask than to answer at midnight.</p></section>
+
+<div class="tags"><span class="pill">indie-dev</span><span class="pill">debugging</span><span class="pill">windows</span><span class="pill">local-first</span><span class="pill">pocketbill</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
