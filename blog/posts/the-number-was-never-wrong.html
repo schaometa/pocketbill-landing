@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Number Was Never Wrong — PocketBill Blog</title>
+<meta name="description" content="A $9.99 charge I couldn&#x27;t place, and a day of debugging that taught me the same lesson twice: the number is almost never the problem — the place you keep it is.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-number-was-never-wrong">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Number Was Never Wrong">
+<meta property="og:description" content="A $9.99 charge I couldn&#x27;t place, and a day of debugging that taught me the same lesson twice: the number is almost never the problem — the place you keep it is.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-number-was-never-wrong">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Number Was Never Wrong","datePublished":"2026-10-10","dateModified":"2026-10-10",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"A $9.99 charge I couldn&#x27;t place, and a day of debugging that taught me the same lesson twice: the number is almost never the problem — the place you keep it is.","keywords":"indie-dev, debugging, local-first, pocketbill","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-number-was-never-wrong"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Number Was Never Wrong</h1>
+<p class="byline">Published 2026-10-10 · PocketBill team</p>
+<p class="lede">I spent a day chasing garbage text through an app, and every suspect I checked was innocent. The data was right, the API was right, the header was right. What was broken was the container. Then I wrote one line of cleanup code that quietly emptied five files, which is the same lesson from the other direction.</p>
+<section><h2>The nine ninety-nine I couldn&#x27;t place</h2><p>On March&#x27;s statement there was a charge for 9.99 dollars. I stared at it for a good half minute before I could name the app it belonged to — something I installed in February, opened twice, and never thought about again. The number was correct. The bank was correct. The only thing that had failed was the place I was keeping it, which was my memory.</p><p>That gap between a correct record and not knowing what it means is the whole reason PocketBill exists: a local-first tracker with nothing to sign in to, where the charge and the reason it&#x27;s there live in the same place. I did not expect that same gap to eat an entire day of my week in the code.</p></section>
+<section><h2>Three suspects, none of them guilty</h2><p>A settings screen in one of my projects had started showing garbage instead of Chinese text — the kind of mojibake that looks like a different alphabet entirely. My first suspect was the API. I curled it directly, checked the network panel, and the characters came back perfect. Innocent.</p><p>Suspect two was the response header. It was missing a charset declaration, so I wrote a custom JSON response class, forced the header in, restarted everything. Still garbage. The header was a reasonable guess and it was wrong. Suspect three was the actual answer: the file the text lived in had been saved in an older encoding, and the build tool read it as UTF-8 anyway. Every layer of data was correct. The container was broken, and I&#x27;d spent hours interrogating the wrong ones.</p></section>
+<section><h2>The line I wrote that emptied five files</h2><p>While I was in there I ran a little script to strip the byte-order mark off some files. One line: open the file for writing, then read it. Opening for writing truncates the file to zero bytes before you read a single byte, so I read nothing and wrote nothing, and five Python files came back empty. Git had them. My afternoon didn&#x27;t.</p><p>The lesson isn&#x27;t really about encodings. It&#x27;s that order of operations is not a detail, and that the thing you&#x27;re certain about is usually the thing you should check first. Both times, I was staring at a number that was fine and a system that had quietly stopped meaning what it said.</p></section>
+<section><h2>Two folders, one truth</h2><p>The last surprise was two copies of the same project on the same machine, one of them forty-seven files behind. Two places to look, one of them lying, and nothing on screen to tell you which. I fixed it by deleting the stale one, which is the only reliable fix there is.</p><p>That&#x27;s why PocketBill doesn&#x27;t sync anything anywhere by default. One record, on your device, that means exactly what it says — so the next time a 9.99 charge shows up, you don&#x27;t have to spend half a minute guessing what you were thinking in February.</p></section>
+
+<div class="tags"><span class="pill">indie-dev</span><span class="pill">debugging</span><span class="pill">local-first</span><span class="pill">pocketbill</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
