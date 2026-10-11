@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Entry Fee Nobody Mentions — PocketBill Blog</title>
+<meta name="description" content="Every finance app I tried wanted me to set things up first. PocketBill just took the number. On setup costs, in software and in libraries.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-entry-fee-nobody-mentions">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Entry Fee Nobody Mentions">
+<meta property="og:description" content="Every finance app I tried wanted me to set things up first. PocketBill just took the number. On setup costs, in software and in libraries.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-entry-fee-nobody-mentions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Entry Fee Nobody Mentions","datePublished":"2026-10-11","dateModified":"2026-10-11",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"Every finance app I tried wanted me to set things up first. PocketBill just took the number. On setup costs, in software and in libraries.","keywords":"product design, subscriptions, indie dev, defaults, setup","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-entry-fee-nobody-mentions"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Entry Fee Nobody Mentions</h1>
+<p class="byline">Published 2026-10-11 · PocketBill team</p>
+<p class="lede">A $9.99 charge I couldn&#x27;t place, and the realization that most tools charge an entry fee before they do anything for you — the same trade-off a UI library makes when it says beautiful by default.</p>
+<section><h2>The thing I never set up</h2><p>On March&#x27;s statement there is a charge for 9.99. I stared at it for half a minute and could not remember what it was. Two months of a note-taking app, maybe. Or a font I bought at midnight.</p><p>What I remember is that PocketBill had the number before I had the answer. I typed 9.99 into it on the day it happened, standing in a kitchen, and never opened a settings screen to do it. No accounts to create, no categories to name, no budget to set first. There is no login screen at all.</p><p>Every other money app I have tried asked me to build the filing cabinet before it would hold a single receipt.</p></section>
+<section><h2>Beautiful by default is the same promise</h2><p>I was reading about a React UI library the other day — HeroUI, formerly NextUI — and its whole pitch is one line: beautiful by default. You do not design a button before you have a page. You do not build a modal from scratch, or spend an afternoon on keyboard handling for a dropdown, or invent a dark mode.</p><p>Underneath, it pairs React Aria Components with Tailwind CSS v4, so the styling, the interaction and the accessibility arrive together. Then you start from something that already works.</p><p>That is the same promise PocketBill makes, just in a different room. A component library refuses to charge you a setup fee before you get a button. PocketBill refuses to charge you a setup fee before you get a record.</p></section>
+<section><h2>Every shortcut has an opinion attached</h2><p>The catch, and the library&#x27;s own docs are honest about this, is that you are accepting part of someone else&#x27;s design philosophy. Save time now, adopt their taste later. If your team already has a design system, the migration cost is real.</p><p>Finance apps are exactly like this. The fast ones decide for you: your coffee is Coffee, your rent is Housing, and last month&#x27;s 9.99 is, according to them, Subscriptions. That is a library with opinions, installed in your own ledger.</p><p>What I wanted was the opposite. Keep my own messy words for things. Let me write &quot;that app I keep forgetting to cancel&quot; next to a number, and leave it there until I figure it out.</p></section>
+<section><h2>Tools should not require you to be organized first</h2><p>The reason I keep coming back to this: almost every tool I abandon, I abandon during setup. Not because it is bad, but because it wants me to become a tidier person before it will help the person I actually am.</p><p>I never did place that 9.99 that night. It is still sitting there with a vague note attached, and that is fine. The point of writing it down in a second was to have it, not to have filed it.</p><p>A good default is not a feature. It is a refusal to make you earn the first step.</p></section>
+
+<div class="tags"><span class="pill">product design</span><span class="pill">subscriptions</span><span class="pill">indie dev</span><span class="pill">defaults</span><span class="pill">setup</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
