@@ -96,6 +96,22 @@ def local_files():
 
 
 def main():
+    # 回拉远端变更（等效 git pull）：远端有本地没有的救回、内容不同的以远端覆盖本地，
+    # 避免"网页端/其他机器改过仓库 → 本地不知道 → 推送时误删误覆盖"。
+    # 注意：回拉的 skip 集合额外排除 tools/ ——本脚本自身由开发流程维护，
+    # 且运行中被自身覆盖会造成自毁式更新；推送比对(SKIP_DIRS)仍只排除 .git。
+    try:
+        sys.path.insert(0, r"D:/littlestory/blog-automation")
+        from remote_sync import sync_remote_to_local
+        s = sync_remote_to_local(REPO, BRANCH, LOCAL,
+                                 skip_dirs=SKIP_DIRS | {"tools"})
+        print(f"[pre-pull] restored={len(s['restored'])} overwritten={len(s['overwritten'])} same={s['same']}")
+        if s["restored"] or s["overwritten"]:
+            print(f"[pre-pull]   restored: {s['restored']}")
+            print(f"[pre-pull]   overwritten: {s['overwritten']}")
+    except Exception as e:
+        print(f"[pre-pull] WARN 回拉失败，继续按本地推送: {e}")
+
     head, remote = remote_tree()
     loc = local_files()
     print(f"remote files: {len(remote)}, local files: {len(loc)}, head={head[:10]}")
