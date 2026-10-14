@@ -17,17 +17,51 @@ LOCAL = Path(r"D:/pocketbill/pocketbill-landing")
 REPO = "schaometa/pocketbill-landing"
 BRANCH = "main"
 SKIP_DIRS = {".git"}
+# 本地构建产物（pocketbill_automation.deploy 在推送前重新生成）：pre-pull 回拉时绝不能被
+# 远端旧版本覆盖，否则推送阶段会因内容相同而漏推，表现为「新文章页上线、卡片却没更新」。
+KEEP_LOCAL = {"blog.html", "sitemap.xml"}
 
 
 def get_token():
+    """取 GitHub token。优先用 PATH 上的 git（不依赖 PortableGit 版本号），
+    失败再回退到扫描 git-credential-manager.exe（PortableGit 升级后版本号会变）。"""
     inp = "protocol=https\nhost=github.com\n\n"
-    out = subprocess.run(
-        [r"C:/Users/dong/.workbuddy/binaries/PortableGit/versions/1.2.0/mingw64/bin/git-credential-manager.exe", "get"],
-        input=inp, capture_output=True, text=True, check=True).stdout
-    for line in out.splitlines():
-        if line.startswith("password="):
-            return line.split("=", 1)[1]
-    raise SystemExit("no token from GCM")
+
+    def parse(out):
+        for line in out.splitlines():
+            if line.startswith("password="):
+                return line.split("=", 1)[1]
+        return None
+
+    # 1) PATH 上的 git credential fill（版本无关）
+    try:
+        r = subprocess.run(["git", "credential", "fill"], input=inp,
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode == 0:
+            tok = parse(r.stdout)
+            if tok:
+                return tok
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+    # 2) 回退：glob 找任意版本的 git-credential-manager.exe
+    import glob
+    pats = [
+        r"C:/Users/dong/.workbuddy/binaries/PortableGit/versions/*/mingw64/bin/git-credential-manager.exe",
+        r"C:/Program Files/Git/mingw64/bin/git-credential-manager.exe",
+    ]
+    for pat in pats:
+        for exe in sorted(glob.glob(pat), reverse=True):
+            try:
+                out = subprocess.run([exe, "get"], input=inp,
+                                     capture_output=True, text=True,
+                                     check=True, timeout=60).stdout
+            except (OSError, subprocess.SubprocessError):
+                continue
+            tok = parse(out)
+            if tok:
+                return tok
+    raise SystemExit("no token from git credential helper")
 
 
 TOKEN = get_token()
@@ -104,8 +138,10 @@ def main():
         sys.path.insert(0, r"D:/littlestory/blog-automation")
         from remote_sync import sync_remote_to_local
         s = sync_remote_to_local(REPO, BRANCH, LOCAL,
-                                 skip_dirs=SKIP_DIRS | {"tools"})
-        print(f"[pre-pull] restored={len(s['restored'])} overwritten={len(s['overwritten'])} same={s['same']}")
+                                 skip_dirs=SKIP_DIRS | {"tools"},
+                                 keep_local=KEEP_LOCAL)
+        print(f"[pre-pull] restored={len(s['restored'])} overwritten={len(s['overwritten'])} "
+              f"kept_local={len(s.get('kept_local', []))} same={s['same']}")
         if s["restored"] or s["overwritten"]:
             print(f"[pre-pull]   restored: {s['restored']}")
             print(f"[pre-pull]   overwritten: {s['overwritten']}")
