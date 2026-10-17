@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Green Light That Meant Nothing — PocketBill Blog</title>
+<meta name="description" content="A dashboard showed &#x27;Connected&#x27; for four days while every price on the screen was zero. The connection flag was set before the thing it described had actually worked.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pocketbill.readbuddyapp.com/blog/posts/the-green-light-that-meant-nothing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PocketBill: Sub Tracker">
+<meta property="og:title" content="The Green Light That Meant Nothing">
+<meta property="og:description" content="A dashboard showed &#x27;Connected&#x27; for four days while every price on the screen was zero. The connection flag was set before the thing it described had actually worked.">
+<meta property="og:url" content="https://pocketbill.readbuddyapp.com/blog/posts/the-green-light-that-meant-nothing">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+:root{--brand:#07C160;--brand-dark:#06AD56;--text:#191919;--text-secondary:#666;--border:#E0E0E0;--surface:#F7F8F9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8;color:var(--text);max-width:760px;margin:0 auto;padding:32px 20px 80px;background:#fff;-webkit-font-smoothing:antialiased;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;}
+.back-link{display:inline-block;color:var(--brand);text-decoration:none;font-size:.95rem;}
+.back-link:hover{text-decoration:underline;}
+.kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);}
+h1{color:var(--brand);margin:8px 0 12px;font-size:2rem;line-height:1.3;}
+.byline{color:var(--text-secondary);font-size:.92rem;margin-bottom:24px;}
+.lede{font-size:1.08rem;color:#333;margin-bottom:28px;}
+h2{color:#333;margin:32px 0 12px;font-size:1.25rem;line-height:1.5;padding-left:13px;border-left:4px solid var(--brand);}
+p{margin-bottom:14px;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 4px;}
+.pill{font-size:.78rem;padding:5px 12px;border-radius:999px;background:var(--surface);color:#4a4a4a;border:1px solid var(--border);}
+.cta{margin:34px 0 10px;padding:22px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,#fff,#F2FBF5);text-align:center;}
+.cta .q{font-size:1.05rem;font-weight:700;color:var(--brand);}
+.cta .h{font-size:.9rem;color:var(--text-secondary);margin-top:6px;}
+footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-secondary);font-size:.88rem;}
+footer a{color:var(--brand);text-decoration:none;margin-right:16px;}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"BlogPosting",
+  "headline":"The Green Light That Meant Nothing","datePublished":"2026-10-17","dateModified":"2026-10-17",
+  "author":{"@type":"Person","name":"PocketBill Team"},
+  "publisher":{"@type":"Organization","name":"PocketBill: Sub Tracker","url":"https://pocketbill.readbuddyapp.com/"},
+  "description":"A dashboard showed &#x27;Connected&#x27; for four days while every price on the screen was zero. The connection flag was set before the thing it described had actually worked.","keywords":"debugging, state management, local-first, indie dev, trading","mainEntityOfPage":{"@type":"WebPage","@id":"https://pocketbill.readbuddyapp.com/blog/posts/the-green-light-that-meant-nothing"}
+}
+</script>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-link" href="/">Home</a>
+  <a class="back-link" href="/blog">All posts &rarr;</a>
+</div>
+<p class="kicker">PocketBill Blog</p>
+<h1>The Green Light That Meant Nothing</h1>
+<p class="byline">Published 2026-10-17 · PocketBill team</p>
+<p class="lede">One status flag, set in the wrong place, turned a broken quote feed into a confident green dot. On why PocketBill has no connection light to lie with.</p>
+<section><h2>The screen that agreed with itself</h2><p>For four days my trading dashboard told me everything was fine. The brokerage row said <em>Connected</em>, in the same calm grey it always used. The positions were all there — every ticker, every share count, exactly right. The only thing wrong was that every price read 0.00, which made every market value zero, which made every gain and loss zero.</p><p>Nothing on that screen was lying on purpose. It just had no idea it was broken.</p><p>I build PocketBill, a subscription and spending tracker that keeps everything on your device and never needs an account. It has no connection light, because it has nothing to connect to. That is not a design philosophy I arrived at by reading about local-first software. It is what four days of a green dot taught me.</p></section>
+<section><h2>The flag was set too early</h2><p>The adapter starts two things: a trading context and a quote context. The code created both, then set a single flag — connected — and the flag was set regardless of whether either one had actually come up. The quote context failed. It failed quietly, because failing quietly is what a try/except does when the except branch only prints.</p><p>So the sequence was: quote context dies, the flag still goes green, the UI reads the flag, and every later price request checks for the quote context, finds nothing, and returns an empty answer. Empty becomes zero. Zero becomes a chart that draws a flat line and looks like a calm market.</p><p>It cleared up on a restart, which is the worst possible symptom. A bug you can restart away is a bug you will restart away for a month before you look at it.</p></section>
+<section><h2>A status should describe a capability, not an intention</h2><p>The fix was three small pieces. Before each price request, check whether the quote context exists; if not, try to build it again, up to three times. If a request throws, clear the context so the next request gets a fresh attempt. And count the attempts, so a genuinely dead connection stops hammering and waits for a human.</p><p>The real change was smaller than any of that, though. The flag now means <em>prices work</em>, not <em>I tried to start prices</em>. Those two sentences look identical in a diff and behave nothing alike at 9:30 in the morning.</p></section>
+<section><h2>Nothing to be green about</h2><p>PocketBill has one status: whether your records are on this device. That is not a connection, so it cannot half-succeed. There is no window where the app looks fine and the numbers underneath are placeholder zeroes, because there is no second machine holding the real ones.</p><p>I still like the green dot. I just want it to mean something the moment I see it.</p></section>
+
+<div class="tags"><span class="pill">debugging</span><span class="pill">state management</span><span class="pill">local-first</span><span class="pill">indie dev</span><span class="pill">trading</span></div>
+<div class="cta">
+  <div class="q">Track it once, see it forever.</div>
+  <div class="h">Add your first subscription or expense in PocketBill — no account required.</div>
+</div>
+<footer>
+  <a href="/">Home</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/delete-account">Delete Account</a>
+  <p style="margin-top:12px">&copy; 2026 PocketBill: Sub Tracker</p>
+</footer>
+</body>
+</html>
