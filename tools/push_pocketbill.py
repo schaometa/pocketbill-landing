@@ -19,7 +19,7 @@ BRANCH = "main"
 SKIP_DIRS = {".git"}
 # 本地构建产物（pocketbill_automation.deploy 在推送前重新生成）：pre-pull 回拉时绝不能被
 # 远端旧版本覆盖，否则推送阶段会因内容相同而漏推，表现为「新文章页上线、卡片却没更新」。
-KEEP_LOCAL = {"blog.html", "sitemap.xml"}
+KEEP_LOCAL = {"blog.html", "sitemap.xml", "blog/posts/*.html"}
 
 
 def get_token():
