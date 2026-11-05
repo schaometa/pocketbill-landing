@@ -1,0 +1,16 @@
+# PocketBill
+
+> PocketBill is a privacy-first, local-first Android app for tracking subscriptions, bills and everyday expenses, plus the value of your belongings — no bank account linking, no ads, and optional encrypted cloud sync.
+
+## Pages
+
+- [Home](https://pocketbill.readbuddyapp.com/): What PocketBill does, features, pricing (Free / Pro) and FAQ.
+- [Blog](https://pocketbill.readbuddyapp.com/blog): Articles on subscription tracking, personal finance and building PocketBill.
+- [Privacy Policy](https://pocketbill.readbuddyapp.com/privacy): Local-first data handling, optional sync, retention and user rights.
+- [Terms of Service](https://pocketbill.readbuddyapp.com/terms): Terms for using the PocketBill app and website.
+- [Delete Account](https://pocketbill.readbuddyapp.com/delete-account): How to delete an account and its cloud data.
+- [Accessibility](https://pocketbill.readbuddyapp.com/accessibility): Accessibility commitment and how to report a barrier.
+
+## App
+
+- [Google Play](https://play.google.com/store/apps/details?id=com.pocketbill.app): PocketBill: Sub Tracker (com.pocketbill.app), free with optional Pro subscription.
